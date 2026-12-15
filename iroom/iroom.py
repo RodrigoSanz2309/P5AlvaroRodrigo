@@ -117,11 +117,19 @@ def iluminacion():
 @app.route('/setcolor', methods=['GET'])
 def setcolor():
 	
-	"""
-		PARTE 3: INSERTE AQUI EL CÓDIGO PARA GUARDAR EL COLOR DE LA BASE DE DATOS 
-		CUANDO SE RECIBE DESDE EL CLIENTE POR AJAX
-	""" 
-
+	color = request.args.get('color')
+	red = int(color[1:3], 16)
+	green = int(color[3:5], 16)
+	blue = int(color[5:7], 16)
+	conn = mysql.connect()
+	cursor = conn.cursor()
+	cursor.execute("INSERT INTO sensors(nombre, valor) values(%s, %s)", ('red', red))
+	cursor.execute("INSERT INTO sensors(nombre, valor) values(%s, %s)", ('green', green))
+	cursor.execute("INSERT INTO sensors(nombre, valor) values(%s, %s)", ('blue', blue))
+	conn.commit()
+	cursor.close()
+	conn.close()
+	return jsonify(color=color, red=red, green=green, blue=blue)
 if __name__=='__main__':
 	with app.test_request_context():
 		app.debug = True
