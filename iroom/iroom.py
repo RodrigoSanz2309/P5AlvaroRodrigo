@@ -96,7 +96,19 @@ def logout():
 	flash('Has salido de la sesion')
 	return redirect(url_for('main'))
 
-
+@app.route('/URL/<codigo>')
+def acortador(codigo):
+	if not session.get('logged_in'):
+		return redirect(url_for('login'))
+	conn = mysql.connect()
+	cursor = conn.cursor()
+	cursor.execute("select url from urls where codigo=%s", (codigo,))
+	fila = cursor.fetchone()
+	cursor.close()
+	conn.close()
+	if fila is None:
+		return redirect(url_for('main'))
+	return redirect(fila[0])
 @app.route('/iluminacion')
 def iluminacion():
 	return render_template('iluminacion.html')
